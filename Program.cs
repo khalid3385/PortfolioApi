@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PortfolioApi.Data;
 using PortfolioApi.Services;
 using PortfolioApi.Models;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +15,9 @@ builder.Services.AddDbContext<ProjectDb>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("PortfolioDb")));
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>();
-builder.Services.AddIdentityApiEndpoints<User>().AddEntityFrameworkStores<ProjectDb>();
+builder.Services.AddIdentityApiEndpoints<User>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ProjectDb>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 
