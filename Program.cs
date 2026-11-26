@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PortfolioApi.Data;
 using PortfolioApi.Services;
 using PortfolioApi.Models;
+using PortfolioApi;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,8 +20,8 @@ builder.Services.AddIdentityApiEndpoints<User>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ProjectDb>();
 builder.Services.AddAuthentication();
-builder.Services.AddAuthorization();
-
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(Policies.CanEditContent, policy => policy.RequireRole("Editor", "Admin"));
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
