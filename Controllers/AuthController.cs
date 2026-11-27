@@ -10,8 +10,13 @@ namespace PortfolioApi.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly UserManager<User> _userManager;
+    private readonly SignInManager<User> _signInManager;
 
-    public AuthController(UserManager<User> userManager) => _userManager = userManager;
+    public AuthController(UserManager<User> userManager, SignInManager<User> signInManager)
+    {
+        _userManager = userManager;
+        _signInManager = signInManager;
+    }
 
     [HttpPost("register")]
     public async Task<IActionResult> RegisterAsync(RegisterRequest request)
@@ -30,6 +35,24 @@ public class AuthController : ControllerBase
         }
 
         await _userManager.AddToRoleAsync(user, "Gast");
+
+        return Ok();
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> LoginAsync(LoginRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+        {
+            return BadRequest();
+        }
+
+        var result = await _signInManager.PasswordSignInAsync(
+            request.Email, request.Password, isPersistent: false, lockoutOnFailure: false);
+        if (!result.Succeeded)
+        {
+            return Unauthorized();
+        }
 
         return Ok();
     }
