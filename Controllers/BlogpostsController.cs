@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PortfolioApi.Dtos;
 using PortfolioApi.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PortfolioApi.Controllers;
 
@@ -31,14 +32,16 @@ public class BlogpostsController : ControllerBase
         return Ok(blogpost);
     }
 
-    [HttpPost]
-    public async Task<ActionResult<BlogpostResponse>> CreateAsync(CreateBlogpostRequest request, CancellationToken ct)
+[HttpPost]
+[Authorize(Policy = Policies.CanEditContent)]
+public async Task<ActionResult<BlogpostResponse>> CreateAsync(CreateBlogpostRequest request, CancellationToken ct)
     {
         var created = await _service.CreateAsync(request, ct);
         return CreatedAtRoute("GetBlogpost", new { id = created.Id }, created);
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = Policies.CanEditContent)]
     public async Task<ActionResult<BlogpostResponse>> UpdateAsync(int id, UpdateBlogpostRequest request, CancellationToken ct)
     {
         var updated = await _service.UpdateAsync(id, request, ct);
@@ -51,6 +54,7 @@ public class BlogpostsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = Policies.CanEditContent)]
     public async Task<IActionResult> DeleteAsync(int id, CancellationToken ct)
     {
         var deleted = await _service.DeleteAsync(id, ct);

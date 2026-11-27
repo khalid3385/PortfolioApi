@@ -23,7 +23,7 @@ builder.Services.AddAuthentication();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.CanEditContent, policy => policy.RequireRole("Editor", "Admin"));
 var app = builder.Build();
-
+await DbSeeder.SeedAsync(app.Services);
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -35,5 +35,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+
 
 app.Run();
