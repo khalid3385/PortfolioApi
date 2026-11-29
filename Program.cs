@@ -22,8 +22,24 @@ builder.Services.AddIdentityApiEndpoints<User>()
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.CanEditContent, policy => policy.RequireRole("Editor", "Admin"));
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
+
 var app = builder.Build();
 await DbSeeder.SeedAsync(app.Services);
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -36,6 +52,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-
-
 app.Run();
+
+public partial class Program { }

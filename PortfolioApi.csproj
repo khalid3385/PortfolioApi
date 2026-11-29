@@ -17,4 +17,11 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="PortfolioApi.Tests/**" />
+    <Content Remove="PortfolioApi.Tests/**" />
+    <EmbeddedResource Remove="PortfolioApi.Tests/**" />
+    <None Remove="PortfolioApi.Tests/**" />
+  </ItemGroup>
+
 </Project>
